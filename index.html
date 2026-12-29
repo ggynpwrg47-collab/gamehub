@@ -203,7 +203,7 @@ main { padding-bottom: 56px; }
   const DEV = new URLSearchParams(location.search).has('dev');
   const TOPIC = 'game';
   const DEV_TOPIC = 'game-dev';
-  const CACHE_MS = DEV ? 0 : 60 * 60 * 1000; // Testspiele immer frisch laden
+  const STALE_MS = 60 * 60 * 1000; // ab diesem Alter auf eine veraltete Liste hinweisen
 
   // Nur nötig, wenn sich der Name nicht aus dem Repo-Namen ableiten lässt.
   const NAMES = {
@@ -369,17 +369,17 @@ main { padding-bottom: 56px; }
   async function load() {
     $('retry').hidden = $('notice').hidden = true;
     const cache = readCache();
-    const age = cache ? Date.now() - cache.time : Infinity;
-    if (age >= 0 && age < CACHE_MS) return show(cache.games);
-
-    message('Spiele werden geladen …', '');
+    // Gespeicherte Liste sofort zeigen und im Hintergrund aktualisieren.
+    if (cache) show(cache.games);
+    else message('Spiele werden geladen …', '');
     try {
       const list = await fetchGames();
       writeCache(list);
-      show(list);
+      if (!cache || JSON.stringify(list) !== JSON.stringify(cache.games)) show(list);
     } catch (error) {
       if (cache) {
-        show(cache.games);
+        const age = Date.now() - cache.time;
+        if (age >= 0 && age < STALE_MS) return;
         $('notice').textContent = 'Die Liste konnte nicht aktualisiert werden. Du siehst den Stand vom ' +
           new Date(cache.time).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' Uhr.';
         $('notice').hidden = false;

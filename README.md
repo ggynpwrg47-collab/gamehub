@@ -19,7 +19,7 @@ Unter „About“ kannst du außerdem festlegen:
 
 Der Name auf der Karte entsteht aus dem Repo-Namen: `space-race` wird zu „Space Race“. Für Namen ohne Bindestrich gibt es in `index.html` die Liste `NAMES` (`cameragame` → „Camera Game“).
 
-Die Liste wird im Browser eine Stunde lang gespeichert. Ein neues Spiel erscheint deshalb manchmal erst nach bis zu einer Stunde. In einem neuen privaten Fenster siehst du es sofort.
+Die Seite zeigt sofort die zuletzt gespeicherte Liste und fragt bei jedem Öffnen im Hintergrund nach Änderungen. Neue Spiele und geänderte Beschreibungen erscheinen deshalb nach wenigen Sekunden.
 
 ## Spiele erst testen
 
