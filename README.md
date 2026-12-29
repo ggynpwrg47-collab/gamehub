@@ -2,7 +2,7 @@
 
 Startseite für meine Browserspiele: <https://ggynpwrg47-collab.github.io/gamehub/>
 
-Die Seite besteht nur aus `index.html`. Sie fragt die öffentlichen Repos über die GitHub-API ab und zeigt jedes passende Spiel als Karte, das neueste zuerst.
+Die Seite besteht nur aus `index.html` (`dev.html` leitet dorthin weiter). Sie fragt die öffentlichen Repos über die GitHub-API ab und zeigt jedes passende Spiel als Karte, das neueste zuerst.
 
 ## Neues Spiel hinzufügen
 
@@ -17,9 +17,17 @@ Unter „About“ kannst du außerdem festlegen:
 - **Description:** der Text auf der Karte.
 - **Website:** der Link hinter „Spielen“, falls das Spiel nicht unter `https://NAME.github.io/REPO/` liegt.
 
-Der Name auf der Karte entsteht aus dem Repo-Namen: `space-race` wird zu „Space Race“.
+Der Name auf der Karte entsteht aus dem Repo-Namen: `space-race` wird zu „Space Race“. Für Namen ohne Bindestrich gibt es in `index.html` die Liste `NAMES` (`cameragame` → „Camera Game“).
 
 Die Liste wird im Browser eine Stunde lang gespeichert. Ein neues Spiel erscheint deshalb manchmal erst nach bis zu einer Stunde. In einem neuen privaten Fenster siehst du es sofort.
+
+## Spiele erst testen
+
+Setze statt `game` das Topic `game-dev`. Das Spiel erscheint dann nur auf der Entwicklerseite: <https://ggynpwrg47-collab.github.io/gamehub/dev.html>
+
+Ist es fertig, entferne `game-dev` und setze `game`. Solange `game-dev` gesetzt ist, bleibt das Spiel von der Startseite weg.
+
+Die Entwicklerseite ist nur nicht verlinkt, nicht geschützt: Wer die Adresse kennt, kann sie und die Testspiele öffnen.
 
 ## Lokal testen
 

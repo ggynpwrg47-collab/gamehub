@@ -160,8 +160,8 @@ main { padding-bottom: 56px; }
 <header>
   <div class="wrap">
     <div class="intro">
-      <h1>Gamehub</h1>
-      <p>Spiel aussuchen und direkt im Browser loslegen.</p>
+      <h1 id="title">Gamehub</h1>
+      <p id="tagline">Spiel aussuchen und direkt im Browser loslegen.</p>
     </div>
     <svg class="pad" viewBox="0 0 420 270" aria-hidden="true" focusable="false">
       <path d="M210 74C210 30 262 50 262 8" fill="none" stroke="#08201f" stroke-width="9" stroke-linecap="round"/>
@@ -199,14 +199,25 @@ main { padding-bottom: 56px; }
   const LOCAL_USER = 'ggynpwrg47-collab';
 
   const HUB_REPO = 'gamehub';
+  // dev.html öffnet diese Seite mit "?dev" und zeigt dann die Testspiele.
+  const DEV = new URLSearchParams(location.search).has('dev');
   const TOPIC = 'game';
-  const CACHE_MS = 60 * 60 * 1000;
+  const DEV_TOPIC = 'game-dev';
+  const CACHE_MS = DEV ? 0 : 60 * 60 * 1000; // Testspiele immer frisch laden
+
+  // Nur nötig, wenn sich der Name nicht aus dem Repo-Namen ableiten lässt.
+  const NAMES = {
+    cameragame: 'Camera Game',
+    drawingnight: 'Drawing Night',
+    musicguess: 'Music Guess',
+  };
+
   const NEW_MS = 30 * 24 * 60 * 60 * 1000;
   const COLORS = ['#ffd23f', '#5fe0b7', '#6cc7ff', '#ff9c8b', '#c6e65a', '#f7a8d8'];
 
   const host = location.hostname.toLowerCase();
   const user = host.endsWith('.github.io') ? host.slice(0, -'.github.io'.length) : LOCAL_USER;
-  const cacheKey = 'gamehub:v1:' + user.toLowerCase();
+  const cacheKey = 'gamehub:v1:' + (DEV ? 'dev:' : '') + user.toLowerCase();
   const $ = id => document.getElementById(id);
   let games = [];
 
@@ -232,6 +243,9 @@ main { padding-bottom: 56px; }
     return new Error('GitHub antwortet gerade nicht richtig (Fehler ' + res.status + '). Bitte versuche es später noch einmal.');
   }
 
+  // Solange "game-dev" gesetzt ist, bleibt ein Spiel von der Startseite weg.
+  const isWanted = topics => topics.includes(DEV_TOPIC) ? DEV : !DEV && topics.includes(TOPIC);
+
   async function fetchGames() {
     const repos = [];
     for (let page = 1; ; page++) {
@@ -251,14 +265,14 @@ main { padding-bottom: 56px; }
       if (batch.length < 100) break;
     }
     return repos
-      .filter(r => r.has_pages && (r.topics || []).includes(TOPIC) && r.name.toLowerCase() !== HUB_REPO)
+      .filter(r => r.has_pages && r.name.toLowerCase() !== HUB_REPO && isWanted(r.topics || []))
       .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
       .map(r => ({ repo: r.name, description: r.description || '', homepage: r.homepage || '', created: r.created_at }));
   }
 
   // ---------- Hilfsfunktionen ----------
 
-  const readable = repo => repo.split(/[-_]+/).filter(Boolean)
+  const readable = repo => NAMES[repo.toLowerCase()] || repo.split(/[-_]+/).filter(Boolean)
     .map(w => w[0].toUpperCase() + w.slice(1)).join(' ') || repo;
 
   const pagesUrl = game => 'https://' + user + '.github.io/' + encodeURIComponent(game.repo) + '/';
@@ -348,6 +362,7 @@ main { padding-bottom: 56px; }
     $('games').replaceChildren(...games.map(g => g.node));
     $('tools').hidden = !games.length;
     if (games.length) filter();
+    else if (DEV) message('Keine Testspiele', 'Setze bei einem Repo mit aktivem GitHub Pages das Topic „' + DEV_TOPIC + '“.');
     else message('Noch keine Spiele da', 'Hier erscheinen bald die ersten Spiele. Schau später wieder vorbei!');
   }
 
@@ -373,6 +388,15 @@ main { padding-bottom: 56px; }
         $('retry').hidden = false;
       }
     }
+  }
+
+  if (DEV) {
+    document.title = $('title').textContent = 'Gamehub Dev';
+    $('tagline').textContent = 'Testspiele, die noch nicht auf der Startseite stehen.';
+    const robots = el('meta');
+    robots.name = 'robots';
+    robots.content = 'noindex';
+    document.head.append(robots);
   }
 
   $('search').addEventListener('input', filter);
